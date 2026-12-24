@@ -4,6 +4,29 @@ const run=(cwd,...args)=>execFileSync('npm',args,{cwd,stdio:'inherit'})
 const edit=(file,transform)=>fs.writeFileSync(file,transform(fs.readFileSync(file,'utf8')))
 run('client','install','--legacy-peer-deps')
 edit('client/src/utils/firebase.js',s=>s.replace('getAuth(app)','firebaseConfig.apiKey ? getAuth(app) : null'))
+edit('client/src/pages/Auth.jsx',s=>s
+ .replace(/const handleGoogleAuth = async[\s\S]*?const handleForgotPassword/, `const handleGoogleAuth = async () => {
+ try {
+ const {data}=await axios.post('/api/auth/guest')
+ dispatch(setUserData(data.user))
+ navigate(redirectUrl,{replace:true})
+ } catch {setErrorMsg('Guest access unavailable. Please try again later.')}
+ };
+ const handleForgotPassword`)
+ .replace(/<FaGoogle[^>]*\/>\s*Continue with Google/,'Try as guest')
+ .replace(/<FaGoogle[^>]*\/>/,'Guest')
+ .replace('Sign in with Google','Try as guest')
+ .replace('w-10 h-10 rounded-full','px-5 h-10 rounded-full')
+ .replace('or you can sign in with','Guest progress is tied to this session')
+ .replace(/<button[^>]*?type="button"\s*onClick=\{\(\) => \{ setMode\('forgot'\)[\s\S]*?<\/button>/,'<span>Username login</span>')
+ .replace('Username or E-mail','Username')
+ .replace('Step 1 of 2: Account Details','Choose a username and password. No email recovery.')
+ .replace(/<input\s*type="email"[\s\S]*?\/>/,'<small>3–30 letters, digits or underscores</small>')
+ .replace('!username.trim() || !email.trim()', '!username.trim()')
+ .replace('/api/auth/send-register-otp','/api/auth/signup')
+ .replace(/setSuccessMsg\(res.data.message \|\| .6-digit[\s\S]*?setResendCooldown\(60\);/,'dispatch(setUserData(res.data.user)); navigate(redirectUrl,{replace:true});')
+ .replace('Sending Code...','Creating...').replace('Get Verification Code ➔','Create account')
+ .replace('password.length < 6','password.length < 10').replace('least 6 characters','least 10 characters'))
 run('client','run','build')
 run('server','install','pg@8','pg-hstore','express-rate-limit@8','--no-save')
 fs.writeFileSync('server/config/db.js',`import {Sequelize} from 'sequelize'
@@ -45,6 +68,15 @@ app.use('/api',(req,res,next)=>{
 })
 app.use('/api/auth',rateLimit({windowMs:60000,limit:15}))
 app.use(['/api/questions/run','/api/questions/submit','/api/payment','/api/tts','/api/auth/send-register-otp','/api/auth/resend-register-otp','/api/auth/verify-register-otp','/api/auth/google','/api/auth/register','/api/auth/forgot-password','/api/auth/reset-password'],(req,res)=>res.status(503).json({message:'Integration unavailable on this free deployment.'}))
+import {register} from './controllers/auth.controller.js'
+app.post(['/api/auth/signup','/api/auth/guest'],(req,res)=>{
+ const guest=req.path.endsWith('/guest')
+ const username=guest?'guest_'+crypto.randomBytes(10).toString('hex'):String(req.body.username||'').trim().toLowerCase()
+ const password=guest?crypto.randomBytes(24).toString('hex'):req.body.password
+ if(!/^[a-z0-9_]{3,30}$/.test(username)||(!guest&&username.startsWith('guest_'))||typeof password!=='string'||password.length<10||Buffer.byteLength(password)>72)return res.status(400).json({message:'Use a valid username and a password of 10–72 bytes.'})
+ req.body={username,password,email:username+'@users.invalid'}
+ return register(req,res)
+})
 app.use('/api/auth',authRouter)
 app.use('/api/user',userRouter)
 app.use('/api/questions',questionRouter)
