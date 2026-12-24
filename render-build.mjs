@@ -62,6 +62,18 @@ process.env.JWT_SECRET ||= crypto.randomBytes(48).toString('hex')
 const app=express()
 app.set('trust proxy',1)
 app.use(express.json({limit:'256kb'}),cookieParser())
+let ready=false
+app.get('/api/health',async(req,res)=>{
+ res.set('Access-Control-Allow-Origin','https://algopilot-rahulsingh.onrender.com')
+ res.set('Cache-Control','no-store')
+ if(ready)try{return res.json({questions:await Question.count()})}catch{ready=false;connect()}
+ res.status(503).json({status:'starting'})
+})
+app.use((req,res,next)=>{
+ if(!ready&&req.path.startsWith('/api/'))return res.status(503).json({message:'Database is connecting'})
+ if(!ready&&req.method==='GET'&&req.accepts('html'))return res.sendFile('preview.html',{root:'../client/dist'})
+ next()
+})
 app.use('/api',(req,res,next)=>{
  if(req.headers.origin && req.headers.origin!=='https://'+req.hostname)return res.sendStatus(403)
  next()
@@ -82,14 +94,22 @@ app.use('/api/user',userRouter)
 app.use('/api/questions',questionRouter)
 app.use('/api/roadmap',roadmapRouter)
 app.use('/api/interview',interviewRouter)
-app.get('/api/health',async(req,res)=>res.json({questions:await Question.count()}))
+
 app.use('/api',(req,res)=>res.sendStatus(404))
 app.use(express.static('../client/dist'))
 app.get(/.*/,(req,res)=>res.sendFile('index.html',{root:'../client/dist'}))
-try{
- await sequelize.authenticate()
- await sequelize.sync()
- await seed()
- app.listen(process.env.PORT||8000,'0.0.0.0')
-}catch(e){console.error(e.name,e.original?.code,e.original?.message||e.message.split('://')[0]);process.exit(1)}
+let connecting=false
+async function connect(){
+ if(connecting)return
+ connecting=true
+ try{
+  await sequelize.authenticate()
+  await sequelize.sync()
+  await seed()
+  ready=true
+ }catch(e){console.error('Database startup',e.name,e.original?.code);setTimeout(connect,15000)}
+ finally{connecting=false}
+}
+app.listen(process.env.PORT||8000,'0.0.0.0',connect)
 `)
+fs.writeFileSync('client/dist/preview.html',"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>AlgoPilot | Rahul Singh Bhandari</title>\n<style>*{box-sizing:border-box}body{background:#101114;color:#f8f8fa;font:16px/1.6 system-ui;margin:0}main{max-width:920px;margin:auto;padding:5vw}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a,b,small{color:#ffb343}h1{font-size:clamp(44px,8vw,76px);line-height:1;margin:60px 0 20px;letter-spacing:-.06em}p,footer{color:#c0c2cc}article{background:#1a1c22;border:1px solid #343740;border-radius:18px;padding:4%;margin:32px 0}button,#demo{font:inherit;background:#2a2d36;color:white;border:none;border-radius:8px;padding:10px 15px;cursor:pointer;text-decoration:none}button[aria-pressed=true],#demo{background:#ffb343;color:#141414}code{color:#97e4c1}summary{cursor:pointer}footer{font-size:14px;margin-top:40px}</style>\n<main><header><b>Rahul Singh Bhandari</b><a href=\"https://github.com/bhandarirahulsingh/Algopilot\">GitHub ↗</a></header>\n<h1>Algo<span style=\"color:#ffb343\">Pilot</span></h1>\n<p>Explore 2,360 coding problems by topic and difficulty. Preview three examples below, or open the full library and select Guest.</p>\n<small>React · Express · PostgreSQL</small>\n<article><nav id=\"tabs\"></nav><div id=\"question\"></div></article>\n<nav><span id=\"status\" role=\"status\">Connecting to the full library…</span><a hidden id=\"demo\" href=\"https://algopilot-app-rahul.onrender.com/problems\">Open live demo →</a></nav>\n<footer>Interactive preview · The free server can take a minute to start. Code execution and AI interviews are disabled.</footer></main>\n<script>\nconst examples=[['Arrays','Two Sum','Find the two indices whose values add up to 9.','[2, 7, 11, 15]','[0, 1]','Store each number and its index in a map. Look up the complement before inserting the next number.'],['Strings','Longest Common Prefix','Find the longest prefix shared by all three words.','flower, flow, flight','fl','Compare characters column by column until the first mismatch.'],['Stacks','Valid Parentheses','Does every opening bracket have a matching closing bracket in the correct order?','([)]','false','The closing parenthesis appears before the square bracket closes. Use a stack to check the most recent opening bracket.']]\nconst el=id=>document.getElementById(id)\nexamples.forEach(([topic,title,prompt,input,output,hint],i)=>{\nconst button=document.createElement('button');button.textContent=topic;el('tabs').append(button)\nbutton.onclick=()=>{for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b===button))\nel('question').innerHTML='<h2>'+title+'</h2><p>'+prompt+'</p><code>'+input+'</code><details><summary>Reveal answer</summary><b>'+output+'</b><p>'+hint+'</p></details>'}\nif(!i)button.click()})\nasync function check(){\n const local=location.hostname==='algopilot-app-rahul.onrender.com'\n for(let i=0;i<8;i++){\n try{const res=await fetch('https://algopilot-app-rahul.onrender.com/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)})\n if(res.ok&&(await res.json()).questions>0){if(local){location.reload();return}el('status').textContent='Library online';el('demo').hidden=false;return}}catch{}\n await new Promise(done=>setTimeout(done,5000))}\n el('status').textContent='Full library temporarily unavailable. ';const b=document.createElement('button');b.textContent='Retry';b.onclick=()=>location.reload();el('status').append(b)}\ncheck()\n</script></html>")
