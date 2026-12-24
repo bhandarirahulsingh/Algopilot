@@ -1,5 +1,7 @@
 # AlgoPilot — Full-Stack DSA Preparation & AI Technical Interview Platform
 
+**[Open the AlgoPilot live demo](https://algopilot-app-rahul.onrender.com/)** · Choose **Guest** to explore the DSA problem library.
+
 An original, high-performance web platform engineered to help software engineers master Data Structures & Algorithms sequentially and pass demanding technical interviews with AI-guided mock rounds.
 
 ---
