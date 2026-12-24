@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AlgoPilot | Rahul Singh Bhandari</title>
+<style>*{box-sizing:border-box}body{background:#101114;color:#f8f8fa;font:16px/1.6 system-ui;margin:0}main{max-width:920px;margin:auto;padding:5vw}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a,b,small{color:#ffb343}h1{font-size:clamp(44px,8vw,76px);line-height:1;margin:60px 0 20px;letter-spacing:-.06em}p,footer{color:#c0c2cc}article{background:#1a1c22;border:1px solid #343740;border-radius:18px;padding:4%;margin:32px 0}button,#demo{font:inherit;background:#2a2d36;color:white;border:none;border-radius:8px;padding:10px 15px;cursor:pointer;text-decoration:none}button[aria-pressed=true],#demo{background:#ffb343;color:#141414}code{color:#97e4c1}summary{cursor:pointer}footer{font-size:14px;margin-top:40px}</style>
+<main><header><b>Rahul Singh Bhandari</b><a href="https://github.com/bhandarirahulsingh/Algopilot">GitHub ↗</a></header>
+<h1>Algo<span style="color:#ffb343">Pilot</span></h1>
+<p>Explore 2,360 coding problems by topic and difficulty. Preview three examples below, or open the full library and select Guest.</p>
+<small>React · Express · PostgreSQL</small>
+<article><nav id="tabs"></nav><div id="question"></div></article>
+<nav><span id="status" role="status">Connecting to the full library…</span><a hidden id="demo" href="https://algopilot-app-rahul.onrender.com/problems">Open live demo →</a></nav>
+<footer>Interactive preview · The free server can take a minute to start. Code execution and AI interviews are disabled.</footer></main>
+<script>
+const examples=[['Arrays','Two Sum','Find the two indices whose values add up to 9.','[2, 7, 11, 15]','[0, 1]','Store each number and its index in a map. Look up the complement before inserting the next number.'],['Strings','Longest Common Prefix','Find the longest prefix shared by all three words.','flower, flow, flight','fl','Compare characters column by column until the first mismatch.'],['Stacks','Valid Parentheses','Does every opening bracket have a matching closing bracket in the correct order?','([)]','false','The closing parenthesis appears before the square bracket closes. Use a stack to check the most recent opening bracket.']]
+const el=id=>document.getElementById(id)
+examples.forEach(([topic,title,prompt,input,output,hint],i)=>{
+const button=document.createElement('button');button.textContent=topic;el('tabs').append(button)
+button.onclick=()=>{for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b===button))
+el('question').innerHTML='<h2>'+title+'</h2><p>'+prompt+'</p><code>'+input+'</code><details><summary>Reveal answer</summary><b>'+output+'</b><p>'+hint+'</p></details>'}
+if(!i)button.click()})
+async function check(){
+ const local=location.hostname==='algopilot-app-rahul.onrender.com'
+ for(let i=0;i<8;i++){
+ try{const res=await fetch('https://algopilot-app-rahul.onrender.com/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+ if(res.ok&&(await res.json()).questions>0){if(local){location.reload();return}el('status').textContent='Library online';el('demo').hidden=false;return}}catch{}
+ await new Promise(done=>setTimeout(done,5000))}
+ el('status').textContent='Full library temporarily unavailable. ';const b=document.createElement('button');b.textContent='Retry';b.onclick=()=>location.reload();el('status').append(b)}
+check()
+</script></html>
