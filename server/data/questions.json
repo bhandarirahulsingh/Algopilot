@@ -1,0 +1,183 @@
+[
+  {
+    "title": "Two Sum",
+    "difficulty": "Easy",
+    "topic": "arrays",
+    "company": "google",
+    "description": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nExample 1:\nInput: nums = [2,7,11,15], target = 9\nOutput: [0,1]",
+    "constraints": "2 <= nums.length <= 10^4\n-10^9 <= nums[i] <= 10^9\nOnly one valid answer exists.",
+    "hints": ["A brute force approach would search all pairs.", "Can you use a Hash Map to find the complement in O(1) time?"],
+    "snippet_js": "function solve(nums, target) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const comp = target - nums[i];\n    if (map.has(comp)) return [map.get(comp), i];\n    map.set(nums[i], i);\n  }\n  return [];\n}",
+    "testCases": [
+      { "input": "[[2,7,11,15], 9]", "expected_output": "[0,1]", "is_hidden": false },
+      { "input": "[[3,2,4], 6]", "expected_output": "[1,2]", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Best Time to Buy and Sell Stock",
+    "difficulty": "Easy",
+    "topic": "arrays",
+    "company": "amazon",
+    "description": "You are given an array prices where prices[i] is the price of a given stock on the ith day.\n\nYou want to maximize your profit by choosing a single day to buy one stock and choosing a different day in the future to sell that stock.\n\nReturn the maximum profit you can achieve from this transaction.",
+    "constraints": "1 <= prices.length <= 10^5\n0 <= prices[i] <= 10^4",
+    "hints": ["Track the minimum buy price seen so far.", "At each step, calculate the profit if sold today."],
+    "snippet_js": "function solve(prices) {\n  let minPrice = Infinity, maxProfit = 0;\n  for (const p of prices) {\n    if (p < minPrice) minPrice = p;\n    else if (p - minPrice > maxProfit) maxProfit = p - minPrice;\n  }\n  return maxProfit;\n}",
+    "testCases": [
+      { "input": "[[7,1,5,3,6,4]]", "expected_output": "5", "is_hidden": false },
+      { "input": "[[7,6,4,3,1]]", "expected_output": "0", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Valid Anagram",
+    "difficulty": "Easy",
+    "topic": "strings",
+    "company": "google",
+    "description": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.\n\nAn Anagram is a word formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.",
+    "constraints": "1 <= s.length, t.length <= 5 * 10^4\ns and t consist of lowercase English letters.",
+    "snippet_js": "function solve(s, t) {\n  if (s.length !== t.length) return false;\n  const count = {};\n  for (const c of s) count[c] = (count[c] || 0) + 1;\n  for (const c of t) {\n    if (!count[c]) return false;\n    count[c]--;\n  }\n  return true;\n}",
+    "testCases": [
+      { "input": "[\"anagram\", \"nagaram\"]", "expected_output": "true", "is_hidden": false },
+      { "input": "[\"rat\", \"car\"]", "expected_output": "false", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Valid Palindrome",
+    "difficulty": "Beginner",
+    "topic": "strings",
+    "company": "meta",
+    "description": "A phrase is a palindrome if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward.",
+    "constraints": "1 <= s.length <= 2 * 10^5",
+    "snippet_js": "function solve(s) {\n  const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');\n  return clean === clean.split('').reverse().join('');\n}",
+    "testCases": [
+      { "input": "[\"A man, a plan, a canal: Panama\"]", "expected_output": "true", "is_hidden": false },
+      { "input": "[\"race a car\"]", "expected_output": "false", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Reverse Linked List",
+    "difficulty": "Easy",
+    "topic": "linked-lists",
+    "company": "microsoft",
+    "description": "Given the head of a singly linked list, reverse the list, and return the reversed list.",
+    "constraints": "The number of nodes in the list is the range [0, 5000].\n-5000 <= Node.val <= 5000",
+    "snippet_js": "function solve(head) {\n  let prev = null, curr = head;\n  while (curr) {\n    let next = curr.next;\n    curr.next = prev;\n    prev = curr;\n    curr = next;\n  }\n  return prev;\n}",
+    "testCases": [
+      { "input": "[[1,2,3,4,5]]", "expected_output": "[5,4,3,2,1]", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Merge Two Sorted Lists",
+    "difficulty": "Easy",
+    "topic": "linked-lists",
+    "company": "amazon",
+    "description": "You are given the heads of two sorted linked lists list1 and list2.\n\nMerge the two lists into one sorted list. The list should be made by splicing together the nodes of the first two lists.",
+    "snippet_js": "function solve(l1, l2) {\n  // Implementation here\n}",
+    "testCases": [
+      { "input": "[[1,2,4], [1,3,4]]", "expected_output": "[1,1,2,3,4,4]", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Binary Search",
+    "difficulty": "Beginner",
+    "topic": "binary-search",
+    "company": "google",
+    "description": "Given an array of integers nums which is sorted in ascending order, and an integer target, write a function to search target in nums. If target exists, then return its index. Otherwise, return -1.",
+    "constraints": "1 <= nums.length <= 10^4\nAll integers in nums are unique.\nnums is sorted in ascending order.",
+    "snippet_js": "function solve(nums, target) {\n  let left = 0, right = nums.length - 1;\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) left = mid + 1;\n    else right = mid - 1;\n  }\n  return -1;\n}",
+    "testCases": [
+      { "input": "[[-1,0,3,5,9,12], 9]", "expected_output": "4", "is_hidden": false },
+      { "input": "[[-1,0,3,5,9,12], 2]", "expected_output": "-1", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Search in Rotated Sorted Array",
+    "difficulty": "Medium",
+    "topic": "binary-search",
+    "company": "facebook",
+    "description": "Given the array nums after the possible rotation and an integer target, return the index of target if it is in nums, or -1 if it is not in nums.\n\nYou must write an algorithm with O(log n) runtime complexity.",
+    "snippet_js": "function solve(nums, target) {\n  // Implementation here\n}",
+    "testCases": [
+      { "input": "[[4,5,6,7,0,1,2], 0]", "expected_output": "4", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Maximum Depth of Binary Tree",
+    "difficulty": "Easy",
+    "topic": "trees",
+    "company": "amazon",
+    "description": "Given the root of a binary tree, return its maximum depth.\n\nA binary tree's maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.",
+    "snippet_js": "function solve(root) {\n  if (!root) return 0;\n  return 1 + Math.max(solve(root.left), solve(root.right));\n}",
+    "testCases": [
+      { "input": "[[3,9,20,null,null,15,7]]", "expected_output": "3", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Invert Binary Tree",
+    "difficulty": "Easy",
+    "topic": "trees",
+    "company": "google",
+    "description": "Given the root of a binary tree, invert the tree, and return its root.",
+    "snippet_js": "function solve(root) {\n  if (!root) return null;\n  let temp = root.left;\n  root.left = solve(root.right);\n  root.right = solve(temp);\n  return root;\n}",
+    "testCases": [
+      { "input": "[[4,2,7,1,3,6,9]]", "expected_output": "[4,7,2,9,6,3,1]", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Valid Parentheses",
+    "difficulty": "Easy",
+    "topic": "stacks",
+    "company": "meta",
+    "description": "Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.",
+    "snippet_js": "function solve(s) {\n  const stack = [];\n  const map = { ')': '(', '}': '{', ']': '[' };\n  for (const c of s) {\n    if (c === '(' || c === '{' || c === '[') stack.push(c);\n    else if (stack.pop() !== map[c]) return false;\n  }\n  return stack.length === 0;\n}",
+    "testCases": [
+      { "input": "[\"()[]{}\"]", "expected_output": "true", "is_hidden": false },
+      { "input": "[\"(]\"]", "expected_output": "false", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Climbing Stairs",
+    "difficulty": "Easy",
+    "topic": "dynamic-programming",
+    "company": "amazon",
+    "description": "You are climbing a staircase. It takes n steps to reach the top.\n\nEach time you can either climb 1 or 2 steps. In how many distinct ways can you climb to the top?",
+    "snippet_js": "function solve(n) {\n  if (n <= 2) return n;\n  let a = 1, b = 2;\n  for (let i = 3; i <= n; i++) {\n    let c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
+    "testCases": [
+      { "input": "[2]", "expected_output": "2", "is_hidden": false },
+      { "input": "[3]", "expected_output": "3", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Coin Change",
+    "difficulty": "Medium",
+    "topic": "dynamic-programming",
+    "company": "google",
+    "description": "You are given an integer array coins representing coins of different denominations and an integer amount representing a total amount of money.\n\nReturn the fewest number of coins that you need to make up that amount. If that amount of money cannot be made up by any combination of the coins, return -1.",
+    "snippet_js": "function solve(coins, amount) {\n  const dp = new Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let i = 1; i <= amount; i++) {\n    for (const c of coins) {\n      if (i - c >= 0) dp[i] = Math.min(dp[i], 1 + dp[i - c]);\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}",
+    "testCases": [
+      { "input": "[[1,2,5], 11]", "expected_output": "3", "is_hidden": false },
+      { "input": "[[2], 3]", "expected_output": "-1", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Number of Islands",
+    "difficulty": "Medium",
+    "topic": "graphs",
+    "company": "amazon",
+    "description": "Given an m x n 2D binary grid grid which represents a map of '1's (land) and '0's (water), return the number of islands.\n\nAn island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically.",
+    "snippet_js": "function solve(grid) {\n  // BFS/DFS implementation\n}",
+    "testCases": [
+      { "input": "[[[\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\"],[\"0\",\"0\",\"1\"]]]", "expected_output": "2", "is_hidden": false }
+    ]
+  },
+  {
+    "title": "Kth Largest Element in an Array",
+    "difficulty": "Medium",
+    "topic": "heaps",
+    "company": "meta",
+    "description": "Given an integer array nums and an integer k, return the kth largest element in the array.\n\nNote that it is the kth largest element in the sorted order, not the kth distinct element.",
+    "snippet_js": "function solve(nums, k) {\n  nums.sort((a, b) => b - a);\n  return nums[k - 1];\n}",
+    "testCases": [
+      { "input": "[[3,2,1,5,6,4], 2]", "expected_output": "5", "is_hidden": false }
+    ]
+  }
+]
