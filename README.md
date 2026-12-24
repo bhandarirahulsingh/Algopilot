@@ -1,6 +1,14 @@
 # AlgoPilot — Full-Stack DSA Preparation & AI Technical Interview Platform
 
-**[Open the AlgoPilot live demo](https://algopilot-app-rahul.onrender.com/)** · Choose **Guest** to explore the DSA problem library.
+## Project preview
+
+Browse 2,360 coding problems by topic and difficulty. Open a problem to read the constraints, work through examples and edit a solution.
+
+**Two Sum** · Arrays · Easy
+
+Given `[2, 7, 11, 15]` and a target of `9`, return `[0, 1]` because the first two numbers add up to 9.
+
+**[Open the AlgoPilot live demo](https://algopilot-app-rahul.onrender.com/)** · Choose **Guest** to explore the DSA problem library. The free server may take a minute to start. Code execution and AI interviews are disabled in this demo.
 
 An original, high-performance web platform engineered to help software engineers master Data Structures & Algorithms sequentially and pass demanding technical interviews with AI-guided mock rounds.
 
