@@ -1,18 +1,14 @@
-# AlgoPilot — Full-Stack DSA Preparation & AI Technical Interview Platform
+# AlgoPilot · Coding practice and interview preparation
 
-## Project preview
+Browse problems by topic and difficulty, read the constraints and examples, then edit a solution in the browser.
 
-Browse 2,360 coding problems by topic and difficulty. Open a problem to read the constraints, work through examples and edit a solution.
+[Practice workspace](client/src/pages/CodingPractice.jsx) · [React routes](client/src/App.jsx) · [Express API](server/index.js)
 
-**Two Sum** · Arrays · Easy
+## Try a problem
 
-Given `[2, 7, 11, 15]` and a target of `9`, return `[0, 1]` because the first two numbers add up to 9.
+Open **Two Sum**. For the input `[2, 7, 11, 15]` and target `9`, the expected result is `[0, 1]`. The answer contains the indices of the two values that add up to the target.
 
-**[Open the AlgoPilot live demo](https://algopilot-app-rahul.onrender.com/)** · Choose **Guest** to explore the DSA problem library. The free server may take a minute to start. Code execution and AI interviews are disabled in this demo.
-
-An original, high-performance web platform engineered to help software engineers master Data Structures & Algorithms sequentially and pass demanding technical interviews with AI-guided mock rounds.
-
----
+The feature list below describes the source project. Code execution and AI interviews are disabled in the hosted guest build.
 
 ## 🚀 Key Features
 
@@ -54,7 +50,7 @@ An original, high-performance web platform engineered to help software engineers
 
 ## 🛠️ Tech Stack
 
-* **Frontend**: React 18, Vite, Tailwind CSS, Monaco Editor (`@monaco-editor/react`), Recharts, React Circular Progressbar, Lucide/Bootstrap React Icons.
+* **Frontend**: React, Vite, Tailwind CSS, Monaco Editor (`@monaco-editor/react`), Recharts, React Circular Progressbar, Lucide/Bootstrap React Icons.
 * **Backend**: Node.js, Express, Sequelize ORM, mysql2, JWT, bcryptjs, Firebase Google OAuth.
 * **Database**: MySQL 8.0+ (Port 3306, database `jobprepai`).
 
